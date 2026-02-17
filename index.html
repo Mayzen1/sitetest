@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataViolet Hub — Ajoute tes données, nous sommes plus forts ensemble</title>
+
+    <!--
+    ╔══════════════════════════════════════════════════════════════╗
+    ║                    README — DataViolet Hub                   ║
+    ╠══════════════════════════════════════════════════════════════╣
+    ║                                                              ║
+    ║  LANCEMENT :                                                 ║
+    ║  - Ouvrir index.html dans un navigateur moderne              ║
+    ║  - Aucun serveur requis (tout fonctionne côté client)        ║
+    ║                                                              ║
+    ║  PERSONNALISATION :                                          ║
+    ║  - Thème : modifier les variables CSS dans styles.css        ║
+    ║  - Catégories : modifier CATEGORIES dans app.js              ║
+    ║  - Stockage : remplacer localStorage par un appel API        ║
+    ║    (voir commentaires "API FUTURE" dans app.js)              ║
+    ║                                                              ║
+    ║  EXTENSION BACKEND (Node.js) :                               ║
+    ║  1. Créer un serveur Express                                 ║
+    ║  2. Remplacer les appels localStorage par fetch()            ║
+    ║  3. Ajouter une base MongoDB/PostgreSQL                      ║
+    ║  4. Implémenter JWT pour l'authentification                  ║
+    ║                                                              ║
+    ║  TECHNOLOGIES : HTML5, CSS3, JS Vanilla, Chart.js            ║
+    ╚══════════════════════════════════════════════════════════════╝
+    -->
+
+    <!-- Google Fonts — Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js pour les graphiques -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Feuille de styles principale -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="dark">
+
+    <!-- ============================================ -->
+    <!-- SIDEBAR — Navigation latérale                -->
+    <!-- ============================================ -->
+    <nav class="sidebar" id="sidebar" aria-label="Navigation principale">
+        <!-- Logo et titre -->
+        <div class="sidebar-header">
+            <div class="logo">
+                <!-- SVG Logo personnalisé -->
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                    <circle cx="18" cy="18" r="16" stroke="#8B5CF6" stroke-width="2" fill="none"/>
+                    <circle cx="18" cy="18" r="8" fill="#8B5CF6" opacity="0.6"/>
+                    <circle cx="18" cy="18" r="3" fill="#EDE9FE"/>
+                </svg>
+            </div>
+            <span class="sidebar-title">DataViolet</span>
+        </div>
+
+        <!-- Liens de navigation -->
+        <ul class="nav-links">
+            <li>
+                <a href="#dashboard" class="nav-link active" data-page="dashboard" aria-current="page">
+                    <!-- Icône Dashboard -->
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    <span>Accueil</span>
+                </a>
+            </li>
+            <li>
+                <a href="#add" class="nav-link" data-page="add">
+                    <!-- Icône Ajouter -->
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/>
+                        <line x1="8" y1="12" x2="16" y2="12"/>
+                    </svg>
+                    <span>Ajouter</span>
+                </a>
+            </li>
+            <li>
+                <a href="#visualize" class="nav-link" data-page="visualize">
+                    <!-- Icône Visualiser -->
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <span>Visualiser</span>
+                </a>
+            </li>
+            <li>
+                <a href="#settings" class="nav-link" data-page="settings">
+                    <!-- Icône Paramètres -->
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span>Paramètres</span>
+                </a>
+            </li>
+        </ul>
+
+        <!-- Pied de sidebar -->
+        <div class="sidebar-footer">
+            <p class="sidebar-slogan">Nous sommes plus forts ensemble</p>
+        </div>
+    </nav>
+
+    <!-- Bouton hamburger pour mobile -->
+    <button class="hamburger" id="hamburger" aria-label="Ouvrir le menu" aria-expanded="false">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+    </button>
+
+    <!-- Overlay mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ============================================ -->
+    <!-- CONTENU PRINCIPAL                            -->
+    <!-- ============================================ -->
+    <main class="main-content" id="mainContent">
+
+        <!-- Fond décoratif avec formes géométriques SVG -->
+        <div class="bg-decoration" aria-hidden="true">
+            <svg class="bg-shape bg-shape-1" width="300" height="300" viewBox="0 0 300 300">
+                <polygon points="150,20 280,240 20,240" fill="#8B5CF6" opacity="0.03"/>
+            </svg>
+            <svg class="bg-shape bg-shape-2" width="200" height="200" viewBox="0 0 200 200">
+                <circle cx="100" cy="100" r="90" fill="#6B46C1" opacity="0.04"/>
+            </svg>
+            <svg class="bg-shape bg-shape-3" width="250" height="250" viewBox="0 0 250 250">
+                <rect x="30" y="30" width="190" height="190" rx="20" fill="#8B5CF6" opacity="0.025" transform="rotate(25 125 125)"/>
+            </svg>
+        </div>
+
+        <!-- =============================== -->
+        <!-- PAGE : DASHBOARD (Accueil)      -->
+        <!-- =============================== -->
+        <section class="page page-dashboard active" id="page-dashboard">
+            <!-- En-tête du dashboard -->
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title">Tableau de bord</h1>
+                    <p class="page-subtitle">Vue d'ensemble de vos données collectées</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="btnQuickAdd" aria-label="Ajouter des données">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        Ajouter
+                    </button>
+                </div>
+            </header>
+
+            <!-- Cartes statistiques -->
+            <div class="stats-grid">
+                <div class="stat-card" data-tooltip="Nombre total d'entrées enregistrées">
+                    <div class="stat-icon stat-icon-total">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statTotal">0</span>
+                        <span class="stat-label">Total entrées</span>
+                    </div>
+                </div>
+                <div class="stat-card" data-tooltip="Entrées dans la catégorie Contacts">
+                    <div class="stat-icon stat-icon-contacts">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statContacts">0</span>
+                        <span class="stat-label">Contacts</span>
+                    </div>
+                </div>
+                <div class="stat-card" data-tooltip="Entrées dans la catégorie Notes">
+                    <div class="stat-icon stat-icon-notes">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statNotes">0</span>
+                        <span class="stat-label">Notes</span>
+                    </div>
+                </div>
+                <div class="stat-card" data-tooltip="Fichiers importés (CSV/JSON)">
+                    <div class="stat-icon stat-icon-files">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+                            <polyline points="13 2 13 9 20 9"/>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statFiles">0</span>
+                        <span class="stat-label">Fichiers</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zone graphique + feed communautaire -->
+            <div class="dashboard-grid">
+                <!-- Graphique -->
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Répartition des données</h2>
+                        <div class="chart-toggle">
+                            <button class="chart-type-btn active" data-chart="bar" aria-label="Graphique barres">Barres</button>
+                            <button class="chart-type-btn" data-chart="doughnut" aria-label="Graphique circulaire">Circulaire</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="mainChart" aria-label="Graphique de répartition des données"></canvas>
+                    </div>
+                </div>
+
+                <!-- Feed communautaire -->
+                <div class="card community-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Feed communautaire</h2>
+                        <span class="badge" id="communityCount">0 partages</span>
+                    </div>
+                    <div class="community-feed" id="communityFeed">
+                        <div class="empty-state">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6B46C1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
+                            <p>Aucun partage pour le moment</p>
+                            <span>Partagez vos données pour alimenter le feed</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline btn-share" id="btnShareData">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/>
+                            <circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                        </svg>
+                        Partager collectivement
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dernières entrées (preview rapide) -->
+            <div class="card recent-card">
+                <div class="card-header">
+                    <h2 class="card-title">Entrées récentes</h2>
+                    <a href="#visualize" class="link-all" data-page="visualize">Voir tout &rarr;</a>
+                </div>
+                <div class="recent-entries" id="recentEntries">
+                    <div class="empty-state">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6B46C1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="12" y1="8" x2="12" y2="16"/>
+                            <line x1="8" y1="12" x2="16" y2="12"/>
+                        </svg>
+                        <p>Aucune donnée enregistrée</p>
+                        <span>Commencez par ajouter vos premières données</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================== -->
+        <!-- PAGE : AJOUTER DES DONNÉES      -->
+        <!-- =============================== -->
+        <section class="page page-add" id="page-add">
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title">Ajouter des données</h1>
+                    <p class="page-subtitle">Choisissez le type de données à ajouter</p>
+                </div>
+            </header>
+
+            <!-- Barre de progression pas-à-pas -->
+            <div class="progress-bar-container">
+                <div class="progress-steps">
+                    <div class="progress-step active" data-step="1">
+                        <div class="step-circle">1</div>
+                        <span class="step-label">Type</span>
+                    </div>
+                    <div class="progress-line">
+                        <div class="progress-line-fill" id="progressLine1"></div>
+                    </div>
+                    <div class="progress-step" data-step="2">
+                        <div class="step-circle">2</div>
+                        <span class="step-label">Détails</span>
+                    </div>
+                    <div class="progress-line">
+                        <div class="progress-line-fill" id="progressLine2"></div>
+                    </div>
+                    <div class="progress-step" data-step="3">
+                        <div class="step-circle">3</div>
+                        <span class="step-label">Confirmer</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Étape 1 : Choix du type -->
+            <div class="form-step active" id="formStep1">
+                <div class="type-selector">
+                    <button class="type-card" data-type="contact">
+                        <div class="type-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                        </div>
+                        <h3>Contact</h3>
+                        <p>Nom, email, téléphone</p>
+                    </button>
+                    <button class="type-card" data-type="note">
+                        <div class="type-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="16" y1="13" x2="8" y2="13"/>
+                                <line x1="16" y1="17" x2="8" y2="17"/>
+                            </svg>
+                        </div>
+                        <h3>Note</h3>
+                        <p>Texte libre, idées, mémos</p>
+                    </button>
+                    <button class="type-card" data-type="file">
+                        <div class="type-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                        </div>
+                        <h3>Fichier</h3>
+                        <p>Import CSV ou JSON</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Étape 2 : Formulaire dynamique -->
+            <div class="form-step" id="formStep2">
+                <!-- Formulaire Contact -->
+                <form class="data-form" id="formContact" novalidate style="display:none;">
+                    <div class="form-group">
+                        <label for="contactName">Nom complet <span class="required">*</span></label>
+                        <input type="text" id="contactName" placeholder="Jean Dupont" required autocomplete="name">
+                        <span class="field-error" id="errorContactName"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactEmail">Email <span class="required">*</span></label>
+                        <input type="email" id="contactEmail" placeholder="jean@exemple.com" required autocomplete="email">
+                        <span class="field-error" id="errorContactEmail"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactPhone">Téléphone</label>
+                        <input type="tel" id="contactPhone" placeholder="+33 6 12 34 56 78" autocomplete="tel">
+                    </div>
+                    <div class="form-group">
+                        <label for="contactCategory">Catégorie</label>
+                        <select id="contactCategory">
+                            <option value="Personnel">Personnel</option>
+                            <option value="Pro">Professionnel</option>
+                            <option value="Communautaire">Communautaire</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactTags">Tags (séparés par des virgules)</label>
+                        <input type="text" id="contactTags" placeholder="ami, collègue, paris">
+                    </div>
+                </form>
+
+                <!-- Formulaire Note -->
+                <form class="data-form" id="formNote" novalidate style="display:none;">
+                    <div class="form-group">
+                        <label for="noteTitle">Titre <span class="required">*</span></label>
+                        <input type="text" id="noteTitle" placeholder="Ma note importante" required>
+                        <span class="field-error" id="errorNoteTitle"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="noteContent">Contenu <span class="required">*</span></label>
+                        <textarea id="noteContent" rows="6" placeholder="Écrivez votre note ici..." required></textarea>
+                        <span class="field-error" id="errorNoteContent"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="noteCategory">Catégorie</label>
+                        <select id="noteCategory">
+                            <option value="Personnel">Personnel</option>
+                            <option value="Pro">Professionnel</option>
+                            <option value="Communautaire">Communautaire</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="noteTags">Tags (séparés par des virgules)</label>
+                        <input type="text" id="noteTags" placeholder="idée, urgent, projet">
+                    </div>
+                </form>
+
+                <!-- Formulaire Fichier -->
+                <form class="data-form" id="formFile" novalidate style="display:none;">
+                    <div class="form-group">
+                        <label for="fileInput">Fichier (CSV ou JSON) <span class="required">*</span></label>
+                        <div class="file-upload-zone" id="fileDropZone">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                            <p>Glissez un fichier ici ou <span class="file-browse">parcourir</span></p>
+                            <span class="file-types">CSV, JSON (max 5 Mo)</span>
+                            <input type="file" id="fileInput" accept=".csv,.json" hidden>
+                        </div>
+                        <span class="field-error" id="errorFile"></span>
+                        <!-- Preview du fichier chargé -->
+                        <div class="file-preview" id="filePreview" style="display:none;">
+                            <div class="file-preview-header">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+                                    <polyline points="13 2 13 9 20 9"/>
+                                </svg>
+                                <span id="fileName"></span>
+                                <button type="button" class="btn-icon" id="removeFile" aria-label="Retirer le fichier">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                </button>
+                            </div>
+                            <pre class="file-content-preview" id="fileContentPreview"></pre>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="fileCategory">Catégorie</label>
+                        <select id="fileCategory">
+                            <option value="Personnel">Personnel</option>
+                            <option value="Pro">Professionnel</option>
+                            <option value="Communautaire">Communautaire</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fileTags">Tags (séparés par des virgules)</label>
+                        <input type="text" id="fileTags" placeholder="données, rapport, stats">
+                    </div>
+                </form>
+
+                <!-- Boutons navigation étapes -->
+                <div class="form-actions">
+                    <button class="btn btn-outline" id="btnBackStep1">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                        Retour
+                    </button>
+                    <button class="btn btn-primary" id="btnToStep3">
+                        Continuer
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Étape 3 : Confirmation -->
+            <div class="form-step" id="formStep3">
+                <div class="confirmation-card">
+                    <div class="confirm-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                    <h2>Confirmer l'ajout</h2>
+                    <div class="confirm-summary" id="confirmSummary">
+                        <!-- Rempli dynamiquement -->
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-outline" id="btnBackStep2">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                            Modifier
+                        </button>
+                        <button class="btn btn-primary btn-confirm" id="btnConfirmAdd">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                            Confirmer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================== -->
+        <!-- PAGE : VISUALISER               -->
+        <!-- =============================== -->
+        <section class="page page-visualize" id="page-visualize">
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title">Visualiser les données</h1>
+                    <p class="page-subtitle" id="vizCount">0 entrées enregistrées</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline" id="btnExportCSV" data-tooltip="Exporter en CSV">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        CSV
+                    </button>
+                    <button class="btn btn-outline" id="btnExportJSON" data-tooltip="Exporter en JSON">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        JSON
+                    </button>
+                </div>
+            </header>
+
+            <!-- Barre de filtres -->
+            <div class="filters-bar">
+                <div class="search-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="search" id="searchInput" placeholder="Rechercher par mot-clé..." aria-label="Rechercher">
+                </div>
+                <select id="filterCategory" class="filter-select" aria-label="Filtrer par catégorie">
+                    <option value="">Toutes catégories</option>
+                    <option value="Personnel">Personnel</option>
+                    <option value="Pro">Professionnel</option>
+                    <option value="Communautaire">Communautaire</option>
+                </select>
+                <select id="filterType" class="filter-select" aria-label="Filtrer par type">
+                    <option value="">Tous types</option>
+                    <option value="contact">Contacts</option>
+                    <option value="note">Notes</option>
+                    <option value="file">Fichiers</option>
+                </select>
+                <select id="sortBy" class="filter-select" aria-label="Trier par">
+                    <option value="date-desc">Plus récent</option>
+                    <option value="date-asc">Plus ancien</option>
+                    <option value="name-asc">Nom A-Z</option>
+                    <option value="name-desc">Nom Z-A</option>
+                    <option value="category">Catégorie</option>
+                </select>
+            </div>
+
+            <!-- Grille de cartes de données -->
+            <div class="data-grid" id="dataGrid">
+                <div class="empty-state">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#6B46C1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <p>Aucune donnée à afficher</p>
+                    <span>Ajoutez des données pour les voir ici</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================== -->
+        <!-- PAGE : PARAMÈTRES               -->
+        <!-- =============================== -->
+        <section class="page page-settings" id="page-settings">
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title">Paramètres</h1>
+                    <p class="page-subtitle">Personnalisez votre expérience</p>
+                </div>
+            </header>
+
+            <div class="settings-grid">
+                <!-- Thème -->
+                <div class="card settings-card">
+                    <h3>Apparence</h3>
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span class="setting-label">Thème sombre</span>
+                            <span class="setting-desc">Basculer entre thème sombre et clair</span>
+                        </div>
+                        <label class="toggle" aria-label="Activer le thème sombre">
+                            <input type="checkbox" id="themeToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Données -->
+                <div class="card settings-card">
+                    <h3>Gestion des données</h3>
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span class="setting-label">Exporter toutes les données</span>
+                            <span class="setting-desc">Télécharger un backup JSON complet</span>
+                        </div>
+                        <button class="btn btn-outline btn-sm" id="btnExportAll">Exporter</button>
+                    </div>
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span class="setting-label">Importer des données</span>
+                            <span class="setting-desc">Restaurer depuis un backup JSON</span>
+                        </div>
+                        <button class="btn btn-outline btn-sm" id="btnImportAll">Importer</button>
+                        <input type="file" id="importFileInput" accept=".json" hidden>
+                    </div>
+                    <div class="setting-row setting-row-danger">
+                        <div class="setting-info">
+                            <span class="setting-label">Supprimer toutes les données</span>
+                            <span class="setting-desc">Cette action est irréversible</span>
+                        </div>
+                        <button class="btn btn-danger btn-sm" id="btnClearAll">Tout supprimer</button>
+                    </div>
+                </div>
+
+                <!-- Informations -->
+                <div class="card settings-card">
+                    <h3>Informations</h3>
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span class="setting-label">Version</span>
+                            <span class="setting-desc">DataViolet Hub v1.0.0</span>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span class="setting-label">Stockage utilisé</span>
+                            <span class="setting-desc" id="storageUsed">Calcul en cours...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============================================ -->
+    <!-- MODAL DE PRÉVISUALISATION                    -->
+    <!-- ============================================ -->
+    <div class="modal-overlay" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="previewTitle">Prévisualisation</h2>
+                <button class="btn-icon modal-close" id="closePreview" aria-label="Fermer">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body" id="previewBody">
+                <!-- Contenu dynamique -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- MODAL DE CONFIRMATION DE SUPPRESSION         -->
+    <!-- ============================================ -->
+    <div class="modal-overlay" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2 id="deleteTitle">Confirmer la suppression</h2>
+                <button class="btn-icon modal-close" id="closeDelete" aria-label="Fermer">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Voulez-vous vraiment supprimer cette entrée ? Cette action est irréversible.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelDelete">Annuler</button>
+                <button class="btn btn-danger" id="confirmDelete">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- TOAST NOTIFICATIONS                          -->
+    <!-- ============================================ -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- Script principal -->
+    <script src="app.js"></script>
+</body>
+</html>
